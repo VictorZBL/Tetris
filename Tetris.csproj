@@ -55,6 +55,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="GameBoard.cs" />
+    <Compile Include="ShapesMaker.cs" />
+    <Compile Include="Tetromino.cs" />
+    <Compile Include="TetrominoFactory.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
