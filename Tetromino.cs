@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Windows;
+﻿using System.Collections.Generic;
 using System.Windows.Media;
 
 namespace Tetris
 {
+    public enum TetrominoType { I, J, L, O, S, T, Z }
     public class Tetromino
     {
         public int[,] Matrix { get; private set; }
@@ -13,14 +11,16 @@ namespace Tetris
         public int Y { get; set; }
         public Brush FillColor { get; set; }
         public Brush StrokeColor { get; set; }
+        public TetrominoType Type { get; }
 
-        public Tetromino(int[,] matrix, Brush fillColor, Brush strokeColor)
+        public Tetromino(int[,] matrix, TetrominoType type, Brush fillColor, Brush strokeColor)
         {
             Matrix = matrix;
             X = 3;
             Y = 0;
             FillColor = fillColor;
             StrokeColor = strokeColor;
+            Type = type;
         }
         public IEnumerable<(int dx, int dy)> Cells()
         {
@@ -35,7 +35,7 @@ namespace Tetris
                 }                    
             }                
         }
-        public Tetromino Clone() => new Tetromino((int[,])Matrix.Clone(), FillColor, StrokeColor) { X = X, Y = Y };
+        public Tetromino Clone() => new Tetromino((int[,])Matrix.Clone(), Type, FillColor, StrokeColor) { X = X, Y = Y };
         public Tetromino RotateCW()
         {
             int rows = Matrix.GetLength(0);
@@ -48,7 +48,7 @@ namespace Tetris
                     rotated[c, rows - 1 - r] = Matrix[r, c];
                 }
             }
-            return new Tetromino(rotated, FillColor, StrokeColor) { X = X, Y = Y };
+            return new Tetromino(rotated, Type, FillColor, StrokeColor) { X = X, Y = Y };
         }
     }
 }

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Tetris"
         mc:Ignorable="d"
-        Title="Tetris" Height="450" Width="800"
+        Title="Tetris" Height="600" Width="800"
         PreviewKeyDown="Window_KeyDown"
         PreviewKeyUp="Window_KeyUp">
     <Grid>
@@ -14,13 +14,51 @@
             <ColumnDefinition Width="2*"/>
             <ColumnDefinition Width="1*"/>
         </Grid.ColumnDefinitions>
-        <Grid x:Name="ScaleGrid" Grid.Column="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-            <Canvas x:Name="GameCanvas" Background="LightGray"
-                    Height="400"
-                    Width="200"/>
-        </Grid>
-    </Grid>
-    
+        
+        <Viewbox x:Name="StatsVB" Grid.Column="2" Margin="10">
+            <StackPanel>
+                <TextBlock x:Name="TimeTB" Text="Time: 00:00"/>
+                <TextBlock x:Name="NextPieceTB" Text="Next:"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Width="50" Height="50">
+                    <Canvas x:Name="NextPieceCanvas"/>
+                </Border>
+                <TextBlock x:Name="HoldPieceTB" Text="Hold:"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Width="50" Height="50">
+                    <Canvas x:Name="HoldPieceCanvas"/>
+                </Border>
+                <TextBlock x:Name="ScoreTB" Text="Score: 000"/>
+                <TextBlock x:Name="LinesTB" Text="Lines: 000"/>
+                <TextBlock x:Name="LevelTB" Text="Level: 000"/>
+            </StackPanel>            
+        </Viewbox>
+        
+        <Viewbox Grid.Column="1" Stretch="Uniform" Margin="10">
+            <Border BorderBrush="Black" BorderThickness="1" Background="LightGray">
+                <Grid Width="200" Height="400">
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <DrawingBrush Viewport="0,0,20,20"
+                                          ViewportUnits="Absolute"
+                                          TileMode="Tile">
+                                <DrawingBrush.Drawing>
+                                    <GeometryDrawing>
+                                        <GeometryDrawing.Pen>
+                                            <Pen Brush="White" Thickness="1"/>
+                                        </GeometryDrawing.Pen>
+                                        <GeometryDrawing.Geometry>
+                                            <RectangleGeometry Rect="0,0,20,20"/>
+                                        </GeometryDrawing.Geometry>
+                                    </GeometryDrawing>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Canvas x:Name="BoardCanvas"/>
+                    <Canvas x:Name="PieceCanvas" IsHitTestVisible="False"/>
+
+                    <Canvas x:Name="GameCanvas"/>
+                </Grid>
+            </Border>
+        </Viewbox>
+    </Grid>    
 </Window>

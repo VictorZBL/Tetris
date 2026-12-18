@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Media;
+﻿using System.Windows.Media;
 
 namespace Tetris
 {
@@ -13,42 +8,46 @@ namespace Tetris
         {
             Brush fillColor = Brushes.Red;
             Brush strokeColor = Brushes.DarkRed;
+            TetrominoType type = TetrominoType.T;
             int[,] shape = new int[,]
             {
                 { 0, 0, 0, },
                 { 1, 1, 1, },
                 { 0, 1, 0, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateZ()
         {
             Brush fillColor = Brushes.Orange;
             Brush strokeColor = Brushes.DarkOrange;
+            TetrominoType type = TetrominoType.Z;
             int[,] shape = new int[,]
             {
                 { 0, 0, 0, },
                 { 1, 1, 0, },
                 { 0, 1, 1, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateL()
         {
             Brush fillColor = Brushes.Yellow;
             Brush strokeColor = Brushes.Orange;
+            TetrominoType type = TetrominoType.L;
             int[,] shape = new int[,]
             {
                 { 0, 1, 0, },
                 { 0, 1, 0, },
                 { 0, 1, 1, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateI()
         {
             Brush fillColor = Brushes.Green;
             Brush strokeColor = Brushes.DarkGreen;
+            TetrominoType type = TetrominoType.I;
             int[,] shape = new int[,]
             {
                 { 0, 1, 0, 0},
@@ -56,42 +55,45 @@ namespace Tetris
                 { 0, 1, 0, 0},
                 { 0, 1, 0, 0},
             };
-            return new Tetromino (shape, fillColor, strokeColor);
+            return new Tetromino (shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateO() 
         {
-            Brush fillColor = Brushes.SkyBlue;
+            Brush fillColor = Brushes.LightBlue;
             Brush strokeColor = Brushes.Blue;
+            TetrominoType type = TetrominoType.O;
             int[,] shape = new int[,]
             {
                 { 1, 1, },
                 { 1, 1, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateJ()
         {
             Brush fillColor = Brushes.Blue;
             Brush strokeColor = Brushes.DarkBlue;
+            TetrominoType type = TetrominoType.J;
             int[,] shape = new int[,]
             {
                 { 0, 1, 0, },
                 { 0, 1, 0, },
                 { 1, 1, 0, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
         public static Tetromino CreateS()
         {
-            Brush fillColor = Brushes.Magenta;
+            Brush fillColor = Brushes.Purple;
             Brush strokeColor = Brushes.Purple;
+            TetrominoType type = TetrominoType.S;
             int[,] shape = new int[,]
             {
                 { 0, 0, 0, },
                 { 0, 1, 1, },
                 { 1, 1, 0, },
             };
-            return new Tetromino(shape, fillColor, strokeColor);
+            return new Tetromino(shape, type, fillColor, strokeColor);
         }
     }
 }
