@@ -26,25 +26,49 @@ namespace Tetris
         public MainWindow()
         {
             InitializeComponent();
+            GameDifficultCb.ItemsSource = _game.DifficultyNames;
+        }
+        private void RestartGame()
+        {
+            _gravityTimer?.Stop();
+            _dasTimer?.Stop();
+            _statsTimer?.Stop();
 
             _gravityTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _gravityTimer.Tick += GravityTimer_Tick;
-            
+
             _dasTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+
             _dasTimer.Tick += DasTimer_Tick;
 
             _statsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _statsTimer.Tick += (s, e) => UpdateTimer();
             _statsTimer.Start();
 
+            _game.SetDifficulty(((KeyValuePair<int, string>)GameDifficultCb.SelectedItem).Key);
+            GameDifficultCb.IsEnabled = false;
             _game.StartGame();
             BuildBoardUI();
 
-            Loaded += (s, e) =>
+            RenderAll();
+            _gravityTimer.Start();
+        }
+        private void PauseGame()
+        {
+            if (_game.IsGameRunning)
             {
-                RenderAll();
-                _gravityTimer.Start();
-            };
+                _gravityTimer?.Stop();
+                _dasTimer?.Stop();
+                _statsTimer?.Stop();
+                _game.ChangeRunningStatus(false);
+            }
+            else
+            {
+                _gravityTimer?.Start();
+                _dasTimer?.Start();
+                _statsTimer?.Start();
+                _game.ChangeRunningStatus(true);
+            }            
         }
         private void BuildBoardUI()
         {
@@ -96,7 +120,7 @@ namespace Tetris
             Canvas.SetLeft(rectangle, x * CanvasCellSize);
             Canvas.SetTop(rectangle, y * CanvasCellSize);
             targetCanvas.Children.Add(rectangle);
-        }        
+        }
         private void RenderPreview(Tetromino piece, Canvas targetCanvas, double cellSize)
         {
             targetCanvas.Children.Clear();
@@ -106,9 +130,9 @@ namespace Tetris
             double targetCanvasWidth = targetCanvas.ActualWidth;
             foreach (var (dx, dy) in piece.Cells())
             {
-                if (dx < minX) minX = dx; 
+                if (dx < minX) minX = dx;
                 if (dx > maxX) maxX = dx;
-                if (dy < minY) minY = dy; 
+                if (dy < minY) minY = dy;
                 if (dy > maxY) maxY = dy;
             }
             int width = maxX - minX + 1;
@@ -212,9 +236,7 @@ namespace Tetris
                     e.Handled = true;
                     break;
                 case Key.R:
-                    _game.StartGame();
-                    RenderAll();
-                    _gravityTimer.Start();
+                    RestartGame();
                     e.Handled = true;
                     break;
             }
@@ -263,6 +285,24 @@ namespace Tetris
                 RenderPiece();
             }
             _dasTimer.Interval = TimeSpan.FromMilliseconds(30);
+        }
+
+        private void StartGameBtn_Click(object sender, RoutedEventArgs e)
+        {
+            StartGameBtn.Visibility = Visibility.Collapsed;
+            PauseGameBtn.Visibility = Visibility.Visible;
+            RestartGameBtn.Visibility = Visibility.Visible;
+            RestartGame();
+        }
+
+        private void PauseGameBtn_Click(object sender, RoutedEventArgs e)
+        {
+            PauseGame();
+            PauseGameBtn.Content = "Continue";
+        }
+        private void RestartGameBtn_Click(object sender, RoutedEventArgs e)
+        {
+            RestartGame();
         }
     }
 }

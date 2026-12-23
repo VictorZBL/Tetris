@@ -1,17 +1,32 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO.Pipes;
+using System.Windows.Documents;
 
 namespace Tetris
 {
     public class GameLogic
     {
         private int[] _points = { 0, 100, 300, 700, 1500 };
-        private int _difficulty = 2;
+        private Dictionary<int, string> _difficultyNames = new()
+        { 
+            { 0, "Default Random" },
+            { 1, "NES Random" },
+            { 2, "TGM Random" },
+            { 3, "7-Bag Random" },
+            { 4, "14-Bag Random" },
+            { 5, "TGM3 Random" }
+        };
+        private int _difficulty = 5;
 
-        private readonly GameBoard _board = new GameBoard();
-        private readonly Random _random = new Random();
+        private readonly GameBoard _board = new();
+        private readonly Random _random = new();
+        private readonly int[] _drought = new int[7];
 
+        private int _bagIndex = 0;
+        private int _bagSize = 7;
+        private TetrominoType[] _bag = Array.Empty<TetrominoType>();
         private Tetromino _currentPiece;
         private Tetromino _nextPiece;
         private Tetromino _holdPiece;
@@ -28,6 +43,8 @@ namespace Tetris
         public Tetromino CurrentPiece { get { return _currentPiece; } }
         public Tetromino NextPiece { get { return _nextPiece; } }
         public Tetromino HoldPiece { get { return _holdPiece; } }
+        public int Difficulty { get { return _difficulty; } }
+        public Dictionary<int, string> DifficultyNames { get { return _difficultyNames; } } 
         public int Score { get { return _score; } }
         public int Lines { get { return _lines; } }
         public int Level { get { return _level; } }
@@ -46,9 +63,16 @@ namespace Tetris
             _gameStartTime = DateTime.Now;
             _isGameRunning = true;
 
-            _nextPiece = RandomPiece();
+            _bag = Array.Empty<TetrominoType>();
+            _bagIndex = 0;
+
+            _nextPiece = SmartRandomPiece();
             SetStartHistory(_nextPiece.Type);
             SpawnPiece();
+        }
+        public void ChangeRunningStatus(bool isRunning)
+        {
+            _isGameRunning = isRunning;
         }
         public void SpawnPiece()
         {            
@@ -87,6 +111,10 @@ namespace Tetris
             }
             _isHoldUsed = true;
         }
+        public void SetDifficulty(int difficulty)
+        {
+            _difficulty = difficulty;
+        }
         private Tetromino RandomPiece()
         {
             int rnd = _random.Next(7);
@@ -110,23 +138,101 @@ namespace Tetris
         }
         private Tetromino SmartRandomPiece()
         {
-            Tetromino rndPiece = RandomPiece();
             switch (_difficulty)
             {
                 case 0:
-                    return rndPiece;
+                    return RandomPiece();
                 case 1:
-                    return NESRandomPiece(rndPiece);
+                    return NESRandomPiece(RandomPiece());
                 case 2:
-                    return TGMRandomPiece(rndPiece);
+                    return TGMRandomPiece(RandomPiece());
+                case 3:
+                    _bagSize = 7;
+                    return NextBagPiece();
+                case 4:
+                    _bagSize = 14;
+                    return NextBagPiece();
+                case 5:
+                    _bagSize = 35;
+                    return TGM3RandomPiece();
                 default:
                     Trace.WriteLine("Сложность не определена");
-                    return rndPiece;
+                    return RandomPiece();
             }
 
         }
+        private void FillBag()
+        {
+            _bag = new TetrominoType[_bagSize];
+            int copies = _bagSize / 7;
+            for (int i = 0; i < copies; i++)
+            {
+                for (int j = 0; j < 7; j++)
+                {
+                    _bag[i * 7 + j] = (TetrominoType)j;
+                }
+            }
+            Random.Shared.Shuffle(_bag);
+            for (int z = 0;  z < _bagSize; z++)
+            {
+                Trace.Write(_bag[z]);
+            }
+            Trace.WriteLine("");
+            _bagIndex = 0;
+        }
+
+        private Tetromino NextBagPiece()
+        {
+            if (_bagIndex >= _bag.Length)
+            {
+                FillBag();
+            }
+            return TetrominoFactory.CreateByType(_bag[_bagIndex++]);
+        }
+        private Tetromino TGM3RandomPiece()
+        {
+            int index = 0;
+            TetrominoType picked = TetrominoType.I;
+            if (_bagSize != _bag.Length)
+            {
+                FillBag();
+                Array.Clear(_drought, 0, _drought.Length);
+            }
+            for (int roll = 0; roll < 6; roll++)
+            {
+                index = _random.Next(_bagSize);
+                picked = _bag[index];
+                if (!_piecesHistory.Contains(picked) || roll == 5) break;
+                _bag[index] = GetDriestType();
+            }
+            for (int t =  0; t < 7; t++)
+            {
+                _drought[t]++;
+            }
+            _drought[(int)picked] = 0;
+            _bag[index] = GetDriestType();
+            return TetrominoFactory.CreateByType(picked);
+        }
+        private TetrominoType GetDriestType()
+        {
+            int max = -1;
+            TetrominoType driest = TetrominoType.Z;
+            for (int t = 0; t < 7; t++)
+            {
+                if (_drought[t] > max)
+                {
+                    max = _drought[t];
+                    driest = (TetrominoType)t;
+                }
+            }
+            return driest;
+        }
         private Tetromino NESRandomPiece(Tetromino rndPiece)
         {
+            if (_currentPiece == null)
+            {
+                return rndPiece;
+            }
             if (_currentPiece.Type == rndPiece.Type)
             {
                 return NESRandomPiece(RandomPiece());
@@ -135,6 +241,10 @@ namespace Tetris
         }
         private Tetromino TGMRandomPiece(Tetromino rndPiece)
         {
+            if (_currentPiece == null)
+            {
+                return rndPiece;
+            }
             foreach (TetrominoType pieceType in _piecesHistory)
             {
                 if (pieceType == rndPiece.Type)
@@ -147,14 +257,11 @@ namespace Tetris
         private void RewritePieceHistory()
         {
             if (_currentPiece == null) return;
-            Trace.WriteLine("History");
             for (int i = _piecesHistory.Length - 1; i > 0; i--)
             {
                 _piecesHistory[i] = _piecesHistory[i - 1];
-                Trace.Write(_piecesHistory[i]);
             }
             _piecesHistory[0] = _currentPiece.Type;
-            Trace.Write(_piecesHistory[0]);
             
         }
         private void SetStartHistory(TetrominoType type)

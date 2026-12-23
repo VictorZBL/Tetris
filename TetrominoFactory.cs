@@ -1,9 +1,33 @@
-﻿using System.Windows.Media;
+﻿using System.Diagnostics;
+using System.Windows.Media;
 
 namespace Tetris
 {
     public static class TetrominoFactory
     {
+        public static Tetromino CreateByType(TetrominoType type)
+        {
+            switch (type)
+            {
+                case TetrominoType.I:
+                    return TetrominoFactory.CreateI();
+                case TetrominoType.J:
+                    return TetrominoFactory.CreateJ();
+                case TetrominoType.L:
+                    return TetrominoFactory.CreateL();
+                case TetrominoType.O:
+                    return TetrominoFactory.CreateO();
+                case TetrominoType.S:
+                    return TetrominoFactory.CreateS();
+                case TetrominoType.T:
+                    return TetrominoFactory.CreateT();
+                case TetrominoType.Z:
+                    return TetrominoFactory.CreateZ();
+                default:
+                    Trace.WriteLine("Указан неверный тип фигуры");
+                    return TetrominoFactory.CreateZ();
+            }
+        }
         public static Tetromino CreateT()
         {
             Brush fillColor = Brushes.Red;
@@ -59,7 +83,7 @@ namespace Tetris
         }
         public static Tetromino CreateO() 
         {
-            Brush fillColor = Brushes.LightBlue;
+            Brush fillColor = Brushes.DeepSkyBlue;
             Brush strokeColor = Brushes.Blue;
             TetrominoType type = TetrominoType.O;
             int[,] shape = new int[,]

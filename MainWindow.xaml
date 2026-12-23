@@ -6,16 +6,17 @@
         xmlns:local="clr-namespace:Tetris"
         mc:Ignorable="d"
         Title="Tetris" Height="600" Width="800"
+        Icon="/Resources/Zicon.ico"
         PreviewKeyDown="Window_KeyDown"
         PreviewKeyUp="Window_KeyUp">
+    
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1*"/>
-            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="1.3*"/>
             <ColumnDefinition Width="1*"/>
-        </Grid.ColumnDefinitions>
-        
-        <Viewbox x:Name="StatsVB" Grid.Column="2" Margin="10">
+        </Grid.ColumnDefinitions>        
+        <Viewbox x:Name="StatsVB" Grid.Column="2" Margin="5">
             <StackPanel>
                 <TextBlock x:Name="TimeTB" Text="Time: 00:00"/>
                 <TextBlock x:Name="NextPieceTB" Text="Next:"/>
@@ -31,8 +32,17 @@
                 <TextBlock x:Name="LevelTB" Text="Level: 000"/>
             </StackPanel>            
         </Viewbox>
-        
-        <Viewbox Grid.Column="1" Stretch="Uniform" Margin="10">
+        <Viewbox Grid.Column="0" Margin="5">
+            <StackPanel>
+                <Button x:Name="StartGameBtn" Content="Start" Click="StartGameBtn_Click"/>
+                <Button x:Name="PauseGameBtn" Content="Pause" Visibility="Collapsed" Click="PauseGameBtn_Click"/>
+                <ComboBox x:Name="GameDifficultCb" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedIndex="3"/>
+                <Button x:Name="RestartGameBtn" Content="Restart" Visibility="Collapsed" Click="RestartGameBtn_Click"/>
+                <TextBlock x:Name="BestScore" Text="Best Score: ZZZ 2500"/>
+            </StackPanel>
+            
+        </Viewbox>        
+        <Viewbox Grid.Column="1" Stretch="Uniform" Margin="5">
             <Border BorderBrush="Black" BorderThickness="1" Background="LightGray">
                 <Grid Width="200" Height="400">
                     <Rectangle>
