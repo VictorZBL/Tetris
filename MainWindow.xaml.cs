@@ -1,11 +1,12 @@
-﻿using System.Windows;
+﻿using System;
+using System.Data;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using System;
 using System.Windows.Threading;
-using System.Data;
+using System.Xml.Linq;
 
 namespace Tetris
 {
@@ -13,8 +14,9 @@ namespace Tetris
     {
         private const double CanvasCellSize = 20.0;
         private const double BlockSize = 18.0;
-        private readonly GameLogic _game = new GameLogic();
-        private ShapesMaker _shapesMaker = new ShapesMaker();
+        private readonly GameLogic _game = new();
+        private readonly TetrisRandom _tetrisRandom = new();
+        private ShapesMaker _shapesMaker = new();
 
         private DispatcherTimer _dasTimer;
         private DispatcherTimer _gravityTimer;
@@ -45,7 +47,7 @@ namespace Tetris
             _statsTimer.Tick += (s, e) => UpdateTimer();
             _statsTimer.Start();
 
-            _game.SetDifficulty(((KeyValuePair<int, string>)GameDifficultCb.SelectedItem).Key);
+            _tetrisRandom.Difficulty = (((KeyValuePair<int, string>)GameDifficultCb.SelectedItem).Key);
             GameDifficultCb.IsEnabled = false;
             _game.StartGame();
             BuildBoardUI();
@@ -298,7 +300,14 @@ namespace Tetris
         private void PauseGameBtn_Click(object sender, RoutedEventArgs e)
         {
             PauseGame();
-            PauseGameBtn.Content = "Continue";
+            if (!_game.IsGameRunning)
+            {
+                PauseGameBtn.Content = "Continue";
+            }
+            else
+            {
+                PauseGameBtn.Content = "Pause";
+            }
         }
         private void RestartGameBtn_Click(object sender, RoutedEventArgs e)
         {
